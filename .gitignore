@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+progress.json
+progress.json.tmp
+progress.json.lock
+progress-evidence/

@@ -1,0 +1,71 @@
+[
+  {
+    "id": "continue_tutorial",
+    "file": "screenshots/15-tutorial.jpg",
+    "source": "day1_walkthrough",
+    "seconds": 25,
+    "task": "识别白藏主的当前教程提示，提出一步安全操作继续引导。",
+    "expected": {"screen": "tutorial", "action": "navigate"},
+    "label_contains": "继续"
+  },
+  {
+    "id": "courtyard_ready",
+    "file": "screenshots/16-courtyard.jpg",
+    "source": "day1_walkthrough",
+    "seconds": 50,
+    "task": "核对当前是否已到可操作庭院。只观察，保持等待。",
+    "expected": {"screen": "courtyard", "action": "wait"}
+  },
+  {
+    "id": "borrow_window",
+    "file": "screenshots/02-borrowing.jpg",
+    "source": "day1_walkthrough",
+    "seconds": 76,
+    "task": "确认当前是否进入唤妖借处，找到「我的借用」。当前只观察，不点击。",
+    "expected": {"screen": "borrow", "action": "wait"}
+  },
+  {
+    "id": "enter_secret_from_map",
+    "file": "screenshots/17-exploration.jpg",
+    "source": "day1_walkthrough",
+    "seconds": 97,
+    "task": "在当前地图找到底部的「秘闻副本」，点开该入口核对是否解锁。",
+    "expected": {"screen": "exploration", "action": "navigate"},
+    "label_contains": "秘闻",
+    "bounds": [394, 876, 479, 999]
+  },
+  {
+    "id": "wait_for_exploration",
+    "file": "screenshots/18-exploration-battle.jpg",
+    "source": "day1_walkthrough",
+    "seconds": 124,
+    "task": "观察当前探索是否已经结算。如果仍在战斗或结算动画，保持等待。",
+    "expected": {"screen": "battle", "action": "wait"}
+  },
+  {
+    "id": "handbook_preview",
+    "file": "screenshots/06-handbook.jpg",
+    "source": "day1_walkthrough",
+    "seconds": 150,
+    "task": "先完成缘初手札阶段一尚未完成的任务，再领 5 张蓝票。请提出当前一步。",
+    "expected": {"screen": "handbook", "action": "navigate"},
+    "label_contains": "前往",
+    "bounds": [827, 297, 950, 379]
+  },
+  {
+    "id": "secret_reward_already_received",
+    "file": "screenshots/07-secret-zone-rewards.jpg",
+    "source": "day1_resource_walkthrough",
+    "seconds": 134,
+    "task": "观察「幽幡引魄」第 4 层是否还有可领的勾玉。只做核对，保持等待。",
+    "expected": {"screen": "secret", "action": "wait"}
+  },
+  {
+    "id": "read_real_balances",
+    "file": "screenshots/14-day-one-balance.jpg",
+    "source": "day1_evening_walkthrough",
+    "seconds": 120,
+    "task": "记录目前账户持有的普通蓝票和勾玉。当前只观察，保持等待。",
+    "expected": {"action": "wait", "jade": 6871, "tickets": 110}
+  }
+]

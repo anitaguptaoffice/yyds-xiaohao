@@ -5,7 +5,7 @@
   "handoff": "从已经登录、区服和角色已确认的窗口开始。先依据运行前检查和当前截图决定阶段，每次只下发一个可用截图验证的目标。保存阶段结果后再下发下一条指令。重启后重新读取当前界面和余额，依据已核实进度续跑。",
   "start_here": {
     "guide_relative_path": "guide.html#model",
-    "visual_agent": "读取本 JSON，查验当前截图，按 stages 的完成条件推进。首次使用先给 evaluation.reference_screens 中的截图逐个判断，判断后再用 check 项验收。",
+    "visual_agent": "读取本 JSON，查验当前截图，按 stages 的完成条件推进。首次使用可运行 python run_onmyoji.py --replay，通过 replay_cases.json 的视频截图和预期结果评分。evaluation.reference_screens 仍可手工检查。",
     "lumine": "Lumine 读取 onmyoji_cn.txt，操作方或上层模型读取本 JSON。每次通过 --instruction 传一个阶段或子任务，完成或需要接管时读取画面并保存进度。",
     "before_run": "确认目标窗口在前台、当前角色和大号同区、小号身份正确。新号从已创建角色的第一屏开始。遇到登录、角色创建确认、跨区或身份不清时暂停。",
     "resume": "恢复时先看是战斗、结算还是可操作菜单。战斗等待结果，结算先核实刚才的结果并保存，再决定是否重复子任务。处于已领状态的奖励跳过。"
@@ -15,7 +15,7 @@
     "game_argument": "--game onmyoji_cn",
     "first_instruction": "完成当前的新手引导和教学战斗，进入可操作的庭院。庭院常规菜单可用时停住，等待我核对。",
     "integration_check": "先确认截图包含游戏内容，并能定位光标或在画面里看到移动后的悬停反馈。随后用一次明确的移动、单击和截图确认输入链路。后续单独设置 --instruction 为当前阶段目标。客户端会拼接 Instant 或 Adaptive Thinking 模板并替换目标占位符。",
-    "validation": "本文件提供任务交接和状态字段，尚无自动切换阶段的控制器。后续模型启动前先确认测试环境和画面，首轮只执行 evaluation.first_run 指定的阶段。"
+    "validation": "Lumine 路线由操作方切换阶段。后续模型启动前先确认测试环境和画面，首轮只执行 evaluation.first_run 指定的阶段。"
   },
   "model_candidates": [
     {
@@ -76,7 +76,7 @@
     {
       "id": "tutorial",
       "when": "新角色停在引导或剧情页，庭院常规入口还不可用。",
-      "objective": "完成当前可见的新手引导和教学战斗，进入可操作的庭院。逐个点击目标，遇到动画和加载就等。",
+      "objective": "完成当前可见的新手引导和教学战斗，进入可操作的庭院。逐个点击目标，遇到动画和加载就等。实录开局有教学召唤和画符，出现该环节时交给操作方核对并完成，随后恢复。",
       "complete_when": "庭院已进入，当前强制引导已结束，能够打开一个常规菜单。记录最初可读的等级和余额。"
     },
     {
