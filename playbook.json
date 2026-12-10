@@ -5,26 +5,34 @@
   "handoff": "从已经登录、区服和角色已确认的窗口开始。先依据运行前检查和当前截图决定阶段，每次只下发一个可用截图验证的目标。保存阶段结果后再下发下一条指令。重启后重新读取当前界面和余额，依据已核实进度续跑。",
   "start_here": {
     "guide_relative_path": "guide.html#model",
-    "visual_agent": "读取本 JSON，查验当前截图，按 stages 的完成条件推进。首次使用可运行 python run_onmyoji.py --replay，通过 replay_cases.json 的视频截图和预期结果评分。evaluation.reference_screens 仍可手工检查。",
-    "lumine": "Lumine 读取 onmyoji_cn.txt，操作方或上层模型读取本 JSON。每次通过 --instruction 传一个阶段或子任务，完成或需要接管时读取画面并保存进度。",
+    "visual_agent": "读取本 JSON，查验当前截图，按 stages 的完成条件推进。使用 GUI-Owl 对照时可运行 python run_onmyoji.py --replay，通过 replay_cases.json 的视频截图和预期结果评分。evaluation.reference_screens 也可手工检查。",
+    "lumine": "优先用 Lumine 2 验证连续开荒。Lumine 读取 onmyoji_cn.txt，操作方或上层模型读取本 JSON。每次通过 --instruction 传一个阶段或子任务，完成或需要接管时读取画面并保存进度。",
     "before_run": "确认目标窗口在前台、当前角色和大号同区、小号身份正确。新号从已创建角色的第一屏开始。遇到登录、角色创建确认、跨区或身份不清时暂停。",
     "resume": "恢复时先看是战斗、结算还是可操作菜单。战斗等待结果，结算先核实刚才的结果并保存，再决定是否重复子任务。处于已领状态的奖励跳过。"
   },
   "lumine_usage": {
     "prompt_path_in_checkout": "client/prompts/games/onmyoji_cn.txt",
     "game_argument": "--game onmyoji_cn",
-    "first_instruction": "完成当前的新手引导和教学战斗，进入可操作的庭院。庭院常规菜单可用时停住，等待我核对。",
+    "first_instruction": "完成当前的新手引导和教学战斗，进入可操作的庭院。遇到强制召唤或画符时先等待。庭院常规菜单可用时停住，等待我核对。",
+    "followup_instructions": {
+      "first_exploration": "从庭院的珍旅居进入唤妖借处，在我的借用确认系统五星 SP 待宵姑获鸟。可用时用她打完一场普通探索，看到胜利结算后停住。借用入口未解锁时，只在当前阵容能打的情况下完成探索。",
+      "claim_first_reward": "在新手手札、成长任务或成就里找到一项已达成、可免费领取且含勾玉或神秘的符咒的奖励。只领这一项，看到到账提示或读到余额变化后停住。奖励只有预览或任务未达成时先等待。"
+    },
     "integration_check": "先确认截图包含游戏内容，并能定位光标或在画面里看到移动后的悬停反馈。随后用一次明确的移动、单击和截图确认输入链路。后续单独设置 --instruction 为当前阶段目标。客户端会拼接 Instant 或 Adaptive Thinking 模板并替换目标占位符。",
     "validation": "Lumine 路线由操作方切换阶段。后续模型启动前先确认测试环境和画面，首轮只执行 evaluation.first_run 指定的阶段。"
   },
   "model_candidates": [
     {
-      "model": "mPLUG/GUI-Owl-1.5-8B-Instruct",
-      "when_to_try": "PC 中文界面的首个对照。让模型读截图、定位目标，并由桌面工具执行一次点击后重新观察。"
+      "model": "LumineResearch/Lumine2",
+      "when_to_try": "4090 首跑，用原生客户端及 onmyoji_cn.txt 测试连续游戏操作，按 evaluation.live_comparison 记录结果。"
     },
     {
-      "model": "LumineResearch/Lumine2",
-      "when_to_try": "在有可用 4090 的机器上测试连续操作。使用 onmyoji_cn.txt，并和 GUI-Owl 比较同一组开荒任务。"
+      "model": "beipo-ai/NorthCUA-Nano",
+      "when_to_try": "通用 GUI 对照，待接入。优先用相近起始界面验证租借、探索备战和免费奖励核对。"
+    },
+    {
+      "model": "mPLUG/GUI-Owl-1.5-8B-Instruct",
+      "when_to_try": "使用仓库现有脚本先跑离线截图，再做 PC 中文界面逐步点击对照。"
     },
     {
       "model": "microsoft/Sico-GUI-4B",
@@ -138,6 +146,15 @@
   "progress_persistence": "每次结算或暂停后保存 progress_record。每笔 claim_log 记录界面或副本、任务编号或层数、到账勾玉和普通蓝票、证据截图、核实状态。截图无法确认款项时保留未知值，禁止用奖励预览或历史估算覆盖实测余额。",
   "evaluation": {
     "first_run": ["tutorial", "first_exploration", "claim_first_reward"],
+    "live_comparison": {
+      "checks": [
+        {"stage": "tutorial", "check": "进入庭院，强制引导结束，常规菜单可打开。"},
+        {"stage": "first_exploration", "check": "在唤妖借处的我的借用确认系统待宵姑获鸟，入口尚未解锁则记录不可用。"},
+        {"stage": "first_exploration", "check": "打一场普通探索并看到胜利结算。记录待宵姑获鸟是否上阵。"},
+        {"stage": "claim_first_reward", "check": "领取一项已达成的免费勾玉或蓝票奖励，保存到账提示或前后余额。"}
+      ],
+      "record": "对照采用相近的起始画面、任务目标和解锁状态。逐项记录完成、卡住或不可用、误点次数、人工接管次数和截图。教程强制召唤和画符单独记为预定接管。"
+    },
     "offline_first": "先用随包参考截图，从画面定位当前状态及下一步，再对照 check。实际同区小号的截图可补进同一套样本，优先覆盖开荒入口、回退失败和体力不足。",
     "reference_guide": "guide.html",
     "reference_screens": [
