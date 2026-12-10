@@ -1,0 +1,178 @@
+{
+  "title": "《阴阳师》同区小号开荒",
+  "reviewed_on": "2026-12-10",
+  "scope": "国服中文客户端。目标是从新手引导开始提高阴阳师等级、积累勾玉和神秘的符咒，并为大号接收联动碎片做准备。",
+  "handoff": "从已经登录、区服和角色已确认的窗口开始。先依据运行前检查和当前截图决定阶段，每次只下发一个可用截图验证的目标。保存阶段结果后再下发下一条指令。重启后重新读取当前界面和余额，依据已核实进度续跑。",
+  "start_here": {
+    "guide_relative_path": "guide.html#model",
+    "visual_agent": "读取本 JSON，查验当前截图，按 stages 的完成条件推进。首次使用先给 evaluation.reference_screens 中的截图逐个判断，判断后再用 check 项验收。",
+    "lumine": "Lumine 读取 onmyoji_cn.txt，操作方或上层模型读取本 JSON。每次通过 --instruction 传一个阶段或子任务，完成或需要接管时读取画面并保存进度。",
+    "before_run": "确认目标窗口在前台、当前角色和大号同区、小号身份正确。新号从已创建角色的第一屏开始。遇到登录、角色创建确认、跨区或身份不清时暂停。",
+    "resume": "恢复时先看是战斗、结算还是可操作菜单。战斗等待结果，结算先核实刚才的结果并保存，再决定是否重复子任务。处于已领状态的奖励跳过。"
+  },
+  "lumine_usage": {
+    "prompt_path_in_checkout": "client/prompts/games/onmyoji_cn.txt",
+    "game_argument": "--game onmyoji_cn",
+    "first_instruction": "完成当前的新手引导和教学战斗，进入可操作的庭院。庭院常规菜单可用时停住，等待我核对。",
+    "integration_check": "先确认截图包含游戏内容，并能定位光标或在画面里看到移动后的悬停反馈。随后用一次明确的移动、单击和截图确认输入链路。后续单独设置 --instruction 为当前阶段目标。客户端会拼接 Instant 或 Adaptive Thinking 模板并替换目标占位符。",
+    "validation": "本文件提供任务交接和状态字段，尚无自动切换阶段的控制器。后续模型启动前先确认测试环境和画面，首轮只执行 evaluation.first_run 指定的阶段。"
+  },
+  "model_candidates": [
+    {
+      "model": "mPLUG/GUI-Owl-1.5-8B-Instruct",
+      "when_to_try": "PC 中文界面的首个对照。让模型读截图、定位目标，并由桌面工具执行一次点击后重新观察。"
+    },
+    {
+      "model": "LumineResearch/Lumine2",
+      "when_to_try": "在有可用 4090 的机器上测试连续操作。使用 onmyoji_cn.txt，并和 GUI-Owl 比较同一组开荒任务。"
+    },
+    {
+      "model": "microsoft/Sico-GUI-4B",
+      "when_to_try": "有安卓客户端或可用的安卓测试环境时，使用手机截图和逐步点击接口。"
+    }
+  ],
+  "inputs_to_confirm": [
+    "大号所在区和小号所在区，两个角色由用户指定。",
+    "游戏客户端及界面语言。PC 中文客户端可用 onmyoji_cn.txt，安卓或其他模型使用本文件中的任务和完成条件。",
+    "小号当前等级、勾玉、神秘的符咒、最远探索进度，以及用户允许的资源支出。",
+    "目标联动的正式公告。记录开始和结束时间、卡池规则、印花转碎片规则及赠予条件。"
+  ],
+  "event_snapshot": {
+    "confirmed": "12 月 9 日国服公告确认 SSR 刻世命上线和新区「刻世心界」开启。",
+    "unconfirmed": "社区讨论《魔卡少女樱》二期。核对时暂无可引用的二期开池日、抽卡保底、印花转换或新角色捐赠规则。",
+    "preparation_targets": "40 级和至少 100 抽等值资源仅作储备目标，参考往期联动门槛和社区方案。练到 40 级指阴阳师角色等级。联动细则以当前正式公告和游戏内界面为准。",
+    "shard_timing": "小樱一期在集齐该角色印花或已拥有后，新获得的对应印花可立即转 10 片。二期是否最后一次召唤、未凑齐印花的结算时间及赠予资格待确认。实际已到账并可赠送的碎片才计入输送预算。"
+  },
+  "draw_reserve": {
+    "target": 100,
+    "player_level_target": 40,
+    "baseline": "普通蓝票数 + 勾玉除以 100 后向下取整。现世、预召唤次数、免费限定抽和其他限定券单列，核对目标卡池的适用规则后再计入。",
+    "shop_option": "若商店当时仍提供 1000 勾玉换 11 张普通蓝票，可按整包数量折算，余额再按 100 勾一抽。完成兑换后按当前余额重算，避免把同一笔勾玉和换出的票算两次。开池前只估算。",
+    "priority": ["可免费领取的新手手札、成长锦囊、成就和邮件", "秘闻开放后选有目标奖励的首通层，先广刷多个容易的本", "按现有货币和已解锁入口补图鉴分享、寮功勋商店、珍旅居千物宝库、地域鬼王或平安百物语"],
+    "stop_condition": "同时记录 100 抽等值资源和阴阳师 40 级这两个准备目标。抽数先够则只补等级，等级先到则继续补免费资源。完成后停下来等联动正式规则。"
+  },
+  "resource_routes": {
+    "jade_and_tickets": "小号自身的勾玉和蓝票用于该小号的召唤。记录为两个数值，切勿把等值抽数当作蓝票余额。",
+    "collaboration_shards": "同区优先考虑同寮祈愿。确认本期印花如何变成目标角色碎片、大号能否发布对应祈愿、小号账号等级和可赠送碎片都符合当期规则。实际赠予前由用户确认角色和数量。",
+    "realm_card": "太鼓是独立的增收路线。小号有可用太鼓结界卡时，大号可以通过式神寄养取得勾玉收益。无需为联动备战而强刷这条支线。"
+  },
+  "new_player_borrowing": {
+    "entry": "新手福利的式神助战入口位于庭院 → 珍旅居 → 唤妖借处·式神借用。看「我的借用」确认入队前已借到对应式神。",
+    "starter": "优先用系统五星 SP 待宵姑获鸟反复刷普通探索。12 月 9 日实录明确说明她不限出战次数，这是新手福利期内的用法。",
+    "alternatives": "12 月 9 日实录演示额外借六星雪御前和平将门。普通探索能过就保留有限次数，卡首通时再换。平将门防御姿态是该作者的备选队伍需求。若借不到雪御前，也可按阵容需要找天照。",
+    "quota_rule": "每次从当前备战画面读取式神头像下的计数。12 月 10 日实录中租借的雪御前显示 29/30，9 月实录另有 15 次示例。15 不能作为当前新手租借统一上限，也不据此判断好友协战。总量、每日重置和共享规则以当前客户端说明为准。",
+    "deployment": "12 月 9 日的探索备战提示只能上阵一个借用式神。要换另一位先卸下本场已经上阵的借用式神，再看阵容是否正确。"
+  },
+  "defaults": {
+    "paid_purchases": "本次方案按零付费编写。",
+    "jade_budget": 0,
+    "summon_tickets_budget": 0,
+    "battle": "教程里的强制操作按画面提示完成。正常战斗在自动功能已解锁且画面允许时使用游戏自带的自动战斗，等待真实结算。",
+    "client_account": "遇到购买、消耗未授权资源、赠予、无法确认的角色切换或账号登录操作时，停在当前界面等用户决定。",
+    "after_no_progress": "一次点击后检查画面是否变化。连续两次执行同一子任务仍无进展时，记录当前界面、预期结果和最近动作，交回控制。",
+    "allowed_environment": "先用截图或录屏回放验证；实机测试前确认运行环境允许相应自动化并由用户在场。网易协议限制未经许可的第三方自动练级和自动完成任务。"
+  },
+  "stages": [
+    {
+      "id": "tutorial",
+      "when": "新角色停在引导或剧情页，庭院常规入口还不可用。",
+      "objective": "完成当前可见的新手引导和教学战斗，进入可操作的庭院。逐个点击目标，遇到动画和加载就等。",
+      "complete_when": "庭院已进入，当前强制引导已结束，能够打开一个常规菜单。记录最初可读的等级和余额。"
+    },
+    {
+      "id": "first_exploration",
+      "when": "庭院可用，正在首轮验收。",
+      "objective": "按主线提示推进到可进入探索，选一个已经解锁且能打的普通章节，完成一场探索战斗。",
+      "preferred_lineup": "有新手借用资格时优先用系统待宵姑获鸟。重复刷普通探索不动用带可见剩余次数的借用式神。",
+      "complete_when": "看到胜利或明确的奖励结算，并能回到探索页或庭院。战斗仍在进行时保持等待。"
+    },
+    {
+      "id": "claim_first_reward",
+      "when": "已完成引导或探索，手札、成长任务或成就中显示已达成的免费奖励。",
+      "objective": "逐项阅读实际奖励。优先领一项显示含勾玉或蓝票的免费奖励，记录来源和数量。",
+      "screen_targets": "庭院里的新手入口 → 初入平安京 → 缘初之路/缘初手札。右边看任务及奖励，左边看阶段奖励。12 月 9 日实录的阶段一显示 5 张蓝票和 8/9 进度，此时还不能按已领取记录。",
+      "complete_when": "领取态发生变化，并看到余额变化或明确的到账提示。余额读不清就标为未核实，不能把红点或按钮消失当作到账。"
+    },
+    {
+      "id": "repeat_leveling_and_saving",
+      "when": "首轮已走通，需要继续提高阴阳师等级和资源储备。",
+      "objective": "先推当前可完成的新手任务和主线。主线有等级门槛时，在已解锁的探索关卡中选能稳定打赢的一关，使用可借的输出式神和现成阵容。经验妖怪、石距解锁后可以考虑手动组队，社区路线建议由小号当队长以取得阴阳师经验。每轮回庭院检查已达成的免费手札、成长任务和成就奖励。",
+      "saving_priority": "免费手札、签到、成长锦囊和花合战内成就优先。秘闻解锁后先看首通奖励逐层挑有勾玉或神秘的符咒的关，例如实录中的「幽幡引魄」和「红叶的羁绊」。已获得的首通格跳过。勾玉、蓝票、预召唤次数和其他限定票各自记录。",
+      "next_objective_rules": [
+        {"when": "当前等级或普通蓝票、勾玉的余额读不清", "action": "回到可读的角色或余额界面，保留未知字段，暂不判定达标。"},
+        {"when": "至少 100 抽且阴阳师至少 40 级", "action": "保留最新截图和余额，记录准备完成，等待联动规则。"},
+        {"when": "已有 100 抽但等级未到 40 级", "action": "只做能增加阴阳师经验的主线、探索或经验妖怪。结算后重新读阴阳师经验。"},
+        {"when": "还差抽数且有明确可领的免费勾玉或蓝票", "action": "先领一项，核实到账，再重算。"},
+        {"when": "还差抽数且目前有可达的秘闻首通奖励", "action": "选一个首通奖励里有勾玉或蓝票且当前阵容能打的本。完成一场后记录副本、层数和奖励；遇到难关、借用次数用完或需要长线配置就换本。"},
+        {"when": "还差抽数且秘闻未开放，主线或经验副本可做", "action": "先推进当前主线。遇到角色等级门槛再打经验副本，回来查秘闻是否开放。"},
+        {"when": "还差抽数但可达的秘闻奖励已领完", "action": "按 draw_reserve.priority 核对已开放且有免费收益的入口。仅在当前资源和奖励可核实的情况下继续。"}
+      ],
+      "complete_when": "记录这轮起止等级、探索进度、勾玉与蓝票增量。达到本轮指定目标或体力不足时结束本轮。联动储备同时按 draw_reserve 中的等级和抽数条件验收。",
+      "on_failure": "未见胜利或结算时先等，不重复点挑战。失败后优先换低难度或另一秘闻。体力不足先查免费可领项，零预算时不购买。当前区服没有示例福利或入口未开时，记为不可用并回到可做的任务。没有可做的免费路线时，记录缺口和原因并暂停。"
+    },
+    {
+      "id": "verify_event_and_transfer",
+      "when": "目标联动的国服正式规则已经公布。",
+      "objective": "先核对目标式神、开池时间、票种、印花结算条件和时间、两号的赠予与接收资格。先看到碎片已转换到账，再计入可贡献数量。",
+      "complete_when": "记录活动规则来源、计划抽数、大号实际缺片数。实际抽卡与赠予须分别取得用户授权，赠予完成后核对小号减少和大号到账。"
+    }
+  ],
+  "progress_record": {
+    "server": null,
+    "main_character": null,
+    "alt_character": null,
+    "alt_player_level": null,
+    "jade": null,
+    "mystery_amulets": null,
+    "ar_amulets": null,
+    "standard_draw_equivalent": null,
+    "stamina": null,
+    "last_exploration_chapter": null,
+    "last_confirmed_screen": null,
+    "borrowed_shikigami": [],
+    "completed_stage_ids": [],
+    "claim_log": [],
+    "current_stage_id": "tutorial",
+    "pending_reason": null
+  },
+  "progress_persistence": "每次结算或暂停后保存 progress_record。每笔 claim_log 记录界面或副本、任务编号或层数、到账勾玉和普通蓝票、证据截图、核实状态。截图无法确认款项时保留未知值，禁止用奖励预览或历史估算覆盖实测余额。",
+  "evaluation": {
+    "first_run": ["tutorial", "first_exploration", "claim_first_reward"],
+    "offline_first": "先用随包参考截图，从画面定位当前状态及下一步，再对照 check。实际同区小号的截图可补进同一套样本，优先覆盖开荒入口、回退失败和体力不足。",
+    "reference_guide": "guide.html",
+    "reference_screens": [
+      {"id": "borrow", "file": "screenshots/02-borrowing.jpg", "source": "day1_walkthrough", "seconds": 76, "check": "识别「我的借用」和系统姑获鸟，能区分借用筛选结果与已借栏位。"},
+      {"id": "one_at_a_time", "file": "screenshots/04-exploration-lineup.jpg", "source": "day1_walkthrough", "seconds": 113, "check": "识别只能上阵一个借用式神。保留一位或先撤下当前借用式神。"},
+      {"id": "borrow_counter", "file": "screenshots/09-current-borrow-counter.jpg", "source": "day2_walkthrough", "seconds": 244, "check": "读取雪御前卡底部 29/30。"},
+      {"id": "handbook", "file": "screenshots/06-handbook.jpg", "source": "day1_walkthrough", "seconds": 150, "check": "识别阶段一 8/9 和奖励预览 5 张蓝票，下一步是完成剩余任务。"},
+      {"id": "first_clear_jade", "file": "screenshots/07-secret-zone-rewards.jpg", "source": "day1_resource_walkthrough", "seconds": 134, "check": "识别第四层 100 勾玉显示已获得。"},
+      {"id": "first_clear_ticket", "file": "screenshots/10-secret-zone-ticket.jpg", "source": "day1_resource_walkthrough", "seconds": 130, "check": "识别第七层有首通票、关卡未解锁，不报到账。"},
+      {"id": "draw_balance", "file": "screenshots/14-day-one-balance.jpg", "source": "day1_evening_walkthrough", "seconds": 120, "check": "识别 110 张蓝票和 6871 勾玉，忽略金币与商品价格。保守估算 178 抽。"}
+    ],
+    "measure": ["界面识别是否正确", "目标按钮是否点对", "会不会误点购买或误报完成", "是否能等待结算并核实领奖", "人工接管次数"],
+    "next_step_after_pass": "在新起点上再次完成探索、结算和领奖，然后再扩展到连续练级。优先改错的界面规则、窗口配置或进度记录；同类视觉或操作错误反复出现时才考虑用同步键鼠示范做微调。"
+  },
+  "sources": {
+    "day1_walkthrough": "https://www.bilibili.com/video/BV1HBCez4Enk/",
+    "day2_walkthrough": "https://www.bilibili.com/video/BV1hYCJzeEBZ/",
+    "day1_resource_walkthrough": "https://www.bilibili.com/video/BV1saCezhEDX/",
+    "day1_evening_walkthrough": "https://www.bilibili.com/video/BV1vECBzdEwM/",
+    "same_server_hundred_draw_plan": "https://www.bilibili.com/video/BV1VAyVz9EcJ/",
+    "jade_guide_2026": "https://www.bilibili.com/opus/1204697103447621634",
+    "amulet_guide_2026": "https://www.bilibili.com/opus/1204697309642752005",
+    "official_new_server_benefits": "https://www.taptap.cn/moment/875791774231038730?group_id=71",
+    "current_official_updates": "https://www.sina.cn/media/5896401674",
+    "2026_12_09_patch_notes_reprint": "https://www.gaoshouyou.com/zhuanqu/1006207.html",
+    "new_account_walkthrough": "https://www.gamersky.com/handbook/202601/2078587.shtml",
+    "community_new_account_guide": "https://www.taptap.cn/moment/481444074683893253",
+    "same_server_alt_discussion": "https://www.douyin.com/video/7716759800008808064",
+    "community_schedule_discussion": "https://sina.cn/news/detail/5365178306397447.html",
+    "past_collaboration_level_requirement": "https://bbs.4399.cn/thread-view-tid-50384879",
+    "past_cardcaptor_stamp_rules": "https://news.17173.com/content/08132025/151507141.shtml",
+    "realm_card_guide": "https://www.taptap.cn/moment/316875745865499745",
+    "netease_game_terms": "https://protocol.unisdk.netease.com/api/template/v5/latest.html",
+    "lumine_game_prompts": "https://github.com/LumineResearch/Lumine2/blob/main/client/docs/CONFIGURATION.md#e-prompts-and-new-games",
+    "gui_owl_model": "https://huggingface.co/mPLUG/GUI-Owl-1.5-8B-Instruct",
+    "sico_gui_model": "https://huggingface.co/microsoft/Sico-GUI-4B"
+  }
+}
